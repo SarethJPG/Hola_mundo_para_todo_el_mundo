@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hola mundo para todo el mundo</title>
+    <!-- Vinculación del archivo CSS externo -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container" id="panelPrincipal">
+    <!-- SECCIÓN DE INICIO DE SESIÓN -->
+    <div id="seccionLogin">
+        <h2>Iniciar Sesión</h2>
+        <input type="text" id="loginUsuario" placeholder="Ingresa tu usuario">
+        <input type="password" id="loginPassword" placeholder="Ingresa tu contraseña">
+        <button id="btnLogin">Entrar</button>
+        <p class="link-texto" id="linkIrRegistro">Crear nueva cuenta</p>
+    </div>
+
+    <!-- SECCIÓN DE REGISTRO -->
+    <div id="seccionRegistro" class="hidden">
+        <h2>Crear Nueva Cuenta</h2>
+        
+        <div class="radio-group">
+            <label><input type="radio" name="tipoCuenta" value="profesor" id="radioProfesor"> Cuenta de Profesor</label>
+            <label><input type="radio" name="tipoCuenta" value="alumno" id="radioAlumno"> Cuenta de Alumno</label>
+        </div>
+
+        <form id="formRegistro" class="hidden">
+            <input type="text" id="regNombre" placeholder="Nombre completo">
+            <input type="text" id="regUsuario" placeholder="Usuario (Autogenerado)" disabled>
+            <input type="password" id="regPassword" placeholder="Contraseña a crear">
+            <input type="password" id="regConfirmPassword" placeholder="Confirmar contraseña">
+            
+            <!-- Campos para Alumno UNAM -->
+            <div id="camposAlumno" class="hidden">
+                <select id="regPlantel">
+                    <option value="">Selecciona tu Facultad o FES</option>
+                    <!-- Las opciones se llenarán dinámicamente desde main.js -->
+                </select>
+                <select id="regCarrera">
+                    <option value="">Selecciona tu carrera</option>
+                </select>
+            </div>
+
+            <!-- Campo para Profesor -->
+            <div id="camposProfesor" class="hidden">
+                <input type="password" id="regClave" placeholder="Clave de creación de cuenta">
+            </div>
+
+            <!-- Mensajes de error -->
+            <p id="msgError" class="error-msg">Favor de llenar los datos solicitados</p>
+            
+            <button type="button" id="btnCrearCuenta" disabled>Crear cuenta</button>
+        </form>
+        <p class="link-texto" id="linkIrLogin">Volver al inicio de sesión</p>
+    </div>
+</div>
+
+<!-- MODAL DE ÉXITO -->
+<div id="modalExito" class="modal">
+    <div class="modal-content">
+        <h3>¡Cuenta creada con éxito!</h3>
+        <p>Usuario: <strong id="modalUsuarioText"></strong></p>
+        <p>Contraseña: <strong id="modalPasswordText"></strong></p>
+        <button id="btnCerrarModal">Continuar</button>
+    </div>
+</div>
+
+<!-- Vinculación del script JavaScript externo -->
+<script type="module" src="main.js"></script>
+
+</body>
+</html>

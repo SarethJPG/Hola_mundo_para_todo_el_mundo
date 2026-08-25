@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel - Hola mundo para todo el mundo</title>
+    <link rel="stylesheet" href="panel.css">
+</head>
+<body>
+    <!-- MENÚ LATERAL -->
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h2>Hola mundo</h2>
+            <p id="perfilUsuario">Cargando perfil...</p>
+            <span id="badgeRol" class="badge">...</span>
+        </div>
+
+        <ul class="nav-links">
+            <li id="navDashboard" class="hidden"><a href="#" onclick="mostrarVista('vistaDashboard')">📊 Dashboard (Métricas)</a></li>
+            <li id="navCalendario"><a href="#" id="textNavCalendario" onclick="mostrarVista('vistaCalendario')">📅 Consultar clases disponibles</a></li>
+            <li id="navMisClases"><a href="#" onclick="mostrarVista('vistaMisClases')">🎟️ Consultar mis clases</a></li>
+            <li id="navClasesAnteriores" class="hidden"><a href="#" onclick="mostrarVista('vistaClasesAnteriores')">⏪ Clases anteriores (Videos)</a></li>
+            <li id="navGestionGrabaciones" class="hidden"><a href="#" onclick="mostrarVista('vistaGestionGrabaciones'); cargarGestionGrabaciones();">📼 Gestionar Grabaciones</a></li>
+            <!-- NUEVO PARA ALUMNOS -->
+            <li id="navTienda" class="hidden"><a href="#" onclick="mostrarVista('vistaTienda')">🛒 Tienda del Club</a></li>
+            <!-- NUEVO PARA PROFESORES (TESORERO) -->
+            <li id="navFinanzas" class="hidden"><a href="#" onclick="abrirFinanzas()">💰 Finanzas (Tesorero)</a></li>
+            <!-- NUEVO: Botón de Evaluaciones (Solo Alumnos) -->
+            <li id="navEvaluaciones" class="hidden"><a href="#" onclick="mostrarVista('vistaEvaluaciones')">⭐ Evaluar Clases</a></li>
+        </ul>
+
+        <div class="sidebar-footer">
+            <p id="infoTickets" class="hidden">Tickets: <strong id="numTickets">0</strong></p>
+            <button id="btnCerrarSesion" class="btn-logout">⬅ Salir al Inicio</button>
+        </div>
+    </nav>
+
+    <!-- ÁREA DE CONTENIDO PRINCIPAL -->
+    <main class="main-content">
+        <!-- VISTA 1: DASHBOARD (Solo Profesores) -->
+        <section id="vistaDashboard" class="vista hidden">
+            <h1>Métricas del Club</h1>
+            <p>Monitoreo en tiempo real de objetivos de evaluación.</p>
+            
+            <div class="dashboard-cards">
+                <div class="card">
+                    <h3>Alumnos Registrados</h3>
+                    <p id="kpiAlumnos" class="kpi-value">0</p>
+                </div>
+                <div class="card">
+                    <h3>Fondos Recaudados</h3>
+                    <p id="kpiFondos" class="kpi-value">$0</p>
+                </div>
+                <div class="card">
+                    <h3>Calificación General</h3>
+                    <p id="kpiEstrellas" class="kpi-value">0 / 5 ⭐</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- VISTA 2: CALENDARIO -->
+        <section id="vistaCalendario" class="vista hidden">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <div>
+                    <h1 id="tituloCalendario">Clases Disponibles</h1>
+                    <p id="descCalendario">Explora y reserva tu lugar en las próximas clases.</p>
+                </div>
+                <button id="btnNuevaClase" class="btn-primario hidden" onclick="abrirModalClase()">➕ Publicar nueva clase</button>
+            </div>
+            
+            <!-- NUEVA PLANTILLA DE CALENDARIO -->
+            <div class="calendario-container">
+                <div class="calendario-header">
+                    <button id="btnMesAnterior" class="btn-secundario">◀ Anterior</button>
+                    <h2 id="mesAñoDisplay">Mes Año</h2>
+                    <button id="btnMesSiguiente" class="btn-secundario">Siguiente ▶</button>
+                </div>
+                <div class="calendario-grid-header">
+                    <div>Dom</div><div>Lun</div><div>Mar</div><div>Mié</div><div>Jue</div><div>Vie</div><div>Sáb</div>
+                </div>
+                <div id="calendarioDias" class="calendario-grid-dias">
+                    <!-- JS inyectará los días numéricos aquí -->
+                </div>
+            </div>
+        </section>
+
+
+        <!-- VISTAS RESTANTES -->
+        <section id="vistaMisClases" class="vista hidden">
+            <h1>Mis Clases Reservadas</h1>
+            <div id="contenedorMisClases"></div>
+        </section>
+
+
+        <!-- VISTA 4: GRABACIONES (Alumnos con Plan/DLC) -->
+        <section id="vistaClasesAnteriores" class="vista hidden">
+            <h1>Repositorio de Grabaciones 📼</h1>
+            <p>Acceso exclusivo a las clases pasadas para repasar a tu propio ritmo.</p>
+            <div id="contenedorGrabaciones" style="margin-top: 20px; display: grid; gap: 15px;">
+                <!-- Las tarjetas reales se inyectarán aquí -->
+            </div>
+        </section>
+
+        <!-- VISTA 5: GESTIÓN DE GRABACIONES (Solo Profesores) -->
+        <section id="vistaGestionGrabaciones" class="vista hidden">
+            <h1>Gestión de Grabaciones</h1>
+            <p>Asigna o actualiza los enlaces de Drive para las clases que ya concluyeron en el calendario.</p>
+            <div id="contenedorGestionGrabaciones" style="margin-top: 20px; display: grid; gap: 15px;">
+                <p>Buscando clases impartidas...</p>
+            </div>
+        </section>
+
+        <!-- VISTA 6: TIENDA (Alumnos) -->
+        <section id="vistaTienda" class="vista hidden">
+            <div style="text-align: center; margin-bottom: 30px;">
+                <h1>Tienda del Club 🛒</h1>
+                <p style="font-size: 1.1em; color: #555;">Impulsa tus habilidades sin gastar de más. Elige el plan que mejor se adapte a tu ritmo.</p>
+            </div>
+
+            <div class="tienda-grid">
+                <!-- TARJETA 1: TICKETS -->
+                <div class="card tarjeta-tienda border-blue">
+                    <h3 class="tienda-titulo">Tickets Individuales</h3>
+                    <p class="tienda-desc">¿Te interesa un tema en específico? Compra pases individuales y asiste solo a lo que te apasiona.</p>
+                    <h2 class="tienda-precio">$10 MXN <br><small>/ ticket</small></h2>
+                    <button class="btn-primario btn-tienda" onclick="iniciarCompra('tickets')">Comprar Tickets</button>
+                </div>
+
+                <!-- TARJETA 2: PLAN ILIMITADO -->
+                <div class="card tarjeta-tienda tarjeta-popular border-green">
+                    <div class="badge-popular">MÁS POPULAR</div>
+                    <h3 class="tienda-titulo">Plan VIP Ilimitado</h3>
+                    <p class="tienda-desc">El paquete definitivo. Disfruta de todas las clases en vivo (presentes y futuras) y repasa con los videos cuando quieras.</p>
+                    <h2 class="tienda-precio">$70 MXN <br><small>Pago único</small></h2>
+                    <button class="btn-primario btn-tienda bg-green" onclick="iniciarCompra('ilimitado')">Adquirir Plan VIP</button>
+                </div>
+                <!-- TARJETA 3: DLC VIDEOS -->
+                <div class="card tarjeta-tienda border-purple">
+                    <h3 class="tienda-titulo">DLC de Videos</h3>
+                    <p class="tienda-desc">¿No puedes asistir en vivo? Desbloquea nuestro baúl de grabaciones y aprende a tu propio ritmo, 24/7.</p>
+                    <h2 class="tienda-precio">$5 MXN <br><small>Pago único</small></h2>
+                    <button class="btn-primario btn-tienda bg-purple" onclick="iniciarCompra('videos')">Desbloquear Videos</button>
+                </div>
+            </div>
+            <!-- TABLA COMPARATIVA -->
+            <div class="tabla-comparativa-container">
+                <h2 style="text-align: center; margin-bottom: 20px; color: #002B7A;">¿Qué incluye cada opción?</h2>
+                <table class="tabla-comparativa">
+                    <thead>
+                        <tr>
+                            <th>Beneficios Exclusivos</th>
+                            <th>Tickets ($10)</th>
+                            <th>DLC Videos ($5)</th>
+                            <th class="bg-green" style="color: white; border-radius: 8px 8px 0 0; font-size: 1.1em;">Plan VIP ($70)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="text-left"><strong>🎙️ Masterclasses en Vivo</strong><br><small style="color: #666;">Interacción, resolución de dudas y ejercicios</small></td>
+                            <td>✔️ 1 Clase por ticket</td>
+                            <td>❌</td>
+                            <td><strong style="color: #28a745;">✔️ Acceso Ilimitado</strong></td>
+                        </tr>
+                        <tr>
+                            <td class="text-left"><strong>📼 Baúl de Grabaciones</strong><br><small style="color: #666;">Repasa las sesiones a tu propio ritmo</small></td>
+                            <td>❌</td>
+                            <td><strong style="color: #6f42c1;">✔️ Acceso Total</strong></td>
+                            <td><strong style="color: #28a745;">✔️ Acceso Total</strong></td>
+                        </tr>
+                        <tr>
+                            <td class="text-left"><strong>💳 Modalidad de Inversión</strong></td>
+                            <td>Pago por evento</td>
+                            <td>Pago único</td>
+                            <td><strong>Pago único de por vida</strong></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- VISTA 7: FINANZAS (Tesorero) -->
+        <section id="vistaFinanzas" class="vista hidden">
+            <h1>Validación de Pagos 💰</h1>
+            <p>Revisa y autoriza las transferencias reportadas por los alumnos.</p>
+            <div id="contenedorPagos" style="margin-top: 20px; display: grid; gap: 15px;">
+                <!-- Aquí se inyectarán las solicitudes -->
+            </div>
+        </section>
+
+        <!-- VISTA 8: EVALUACIONES (Alumnos) -->
+        <section id="vistaEvaluaciones" class="vista hidden">
+            <div style="text-align: center; margin-bottom: 25px;">
+                <h1>Historial y Evaluaciones ⭐</h1>
+                <p>Ayúdanos a mejorar calificando el desempeño de los profesores en las clases que ya tomaste.</p>
+            </div>
+            
+            <!-- Aquí inyectaremos las tarjetas de las clases pasadas -->
+            <div id="contenedorEvaluaciones" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;">
+                <p style="color: #666; text-align: center; grid-column: 1 / -1;">Buscando clases pendientes por evaluar...</p>
+            </div>
+        </section>
+
+    </main>
+
+    
+
+    <!-- MODAL PARA CREAR NUEVA CLASE (Se mantiene igual) -->
+    <div id="modalCrearClase" class="modal hidden">
+        <div class="modal-content form-clase">
+            <h2>Publicar Nueva Clase</h2>
+            <form id="formCrearClase">
+                <input type="text" id="claseTitulo" placeholder="Título de la clase" required>
+                <textarea id="claseDescripcion" placeholder="Descripción y temario de la clase" rows="3" required></textarea>
+                
+                <div class="form-row">
+                    <input type="date" id="claseFecha" required title="Día de la clase">
+                    <input type="time" id="claseHora" required title="Hora de la clase">
+                </div>
+                
+                <input type="url" id="claseLink" placeholder="Enlace de la llamada (Meet, Zoom, Teams)" required>
+
+
+                <div class="campo-opcional">
+                    <label style="cursor: pointer;">
+                        <input type="checkbox" id="checkMinAlumnos" onchange="toggleMinAlumnos()">
+                        Establecer mínimo de alumnos requerido
+                    </label>
+                    <input type="number" id="claseMinAlumnos" class="hidden mt-10" placeholder="Ej: 5" min="1" step="1">
+                </div>
+
+                <p id="msgErrorClase" class="error-msg">Favor de llenar todos los campos obligatorios</p>
+
+                <div class="botones-modal">
+                    <button type="button" class="btn-secundario" onclick="cerrarModalClase()">Cancelar</button>
+                    <button type="button" id="btnGuardarClase" class="btn-primario">Publicar Clase</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL PARA VER DETALLES E INSCRIBIRSE / CANCELAR CLASE -->
+    <div id="modalDetalleClase" class="modal hidden">
+        <div class="modal-content form-clase">
+            <h2 id="detalleTitulo">Título de la clase</h2>
+            <p><strong>Profesor:</strong> <span id="detalleProfesor">...</span></p>
+            <p><strong>Fecha y Hora:</strong> <span id="detalleFechaHora">...</span></p>
+            <p><strong>Mínimo de alumnos:</strong> <span id="detalleMinAlumnos">...</span></p>
+            <hr style="border: 0; border-top: 1px solid #eee; margin: 15px 0;">
+            <p><strong>Descripción:</strong></p>
+            <p id="detalleDescripcion" style="color: #555; background: #f9f9f9; padding: 10px; border-radius: 5px;"></p>
+            
+            <p id="msgErrorDetalle" class="error-msg"></p>
+
+            <div class="botones-modal">
+                <button type="button" class="btn-secundario" onclick="cerrarModalDetalle()">Cerrar</button>
+                <!-- Botón dinámico que cambia según el rol y si ya está inscrito -->
+                <button type="button" id="btnAccionClase" class="btn-primario">Acción</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL PARA ASIGNAR LINK DE GRABACIÓN -->
+    <div id="modalLinkGrabacion" class="modal hidden">
+        <div class="modal-content form-clase">
+            <h2>Asignar Link de Grabación</h2>
+            <p>Clase: <strong id="linkClaseTitulo">...</strong></p>
+            
+            <input type="url" id="inputLinkGrabacion" placeholder="Enlace del video (Drive, YouTube, etc.)" required>
+            <p id="msgErrorLink" class="error-msg">Por favor ingresa un enlace válido.</p>
+
+            <div class="botones-modal">
+                <button type="button" class="btn-secundario" onclick="cerrarModalLink()">Cancelar</button>
+                <button type="button" id="btnGuardarLink" class="btn-primario">Guardar Enlace</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE CHECKOUT / TRANSFERENCIA -->
+    <div id="modalCheckout" class="modal hidden">
+        <div class="modal-content form-clase">
+            <h2>Detalles de Pago</h2>
+            <div id="checkoutPaso1">
+                <!-- Se llena con JS dependiendo si eligió tickets o plan -->
+            </div>
+            
+            <div id="checkoutPaso2" class="hidden" style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin-top: 15px;">
+                <h3 style="color: #002B7A; margin-bottom: 10px;">Instrucciones de Transferencia</h3>
+                <p><strong>Banco:</strong> BBVA</p>
+                <p><strong>Beneficiario:</strong> Iahel Pons</p>
+                <div style="display: flex; gap: 10px; align-items: center; margin: 10px 0;">
+                    <code style="background: #e9ecef; padding: 8px; font-size: 1.1em; border-radius: 4px;">012345678901234567</code>
+                    <button class="btn-secundario" onclick="navigator.clipboard.writeText('012345678901234567'); alert('CLABE copiada');" style="padding: 5px 10px;">Copiar</button>
+                </div>
+                <hr>
+                <p style="font-size: 1.1em; margin-top: 10px;"><strong>Cantidad a transferir:</strong> $<span id="checkoutMonto">0</span> MXN</p>
+                <p style="font-size: 1.1em; color: #d9534f;"><strong>Concepto obligatorio:</strong> <span id="checkoutConcepto" style="font-weight: bold;">...</span></p>
+                
+                <button type="button" class="btn-primario" id="btnConfirmarTransferencia" style="width: 100%; margin-top: 15px;">Ya transferí, enviar reporte</button>
+            </div>
+            
+            <button type="button" class="btn-secundario" onclick="document.getElementById('modalCheckout').classList.add('hidden')" style="width: 100%; margin-top: 10px;">Cancelar</button>
+        </div>
+    </div>
+
+    <script type="module" src="panel.js"></script>
+    <script>
+        function mostrarVista(idVista) {
+            document.querySelectorAll('.vista').forEach(vista => vista.classList.add('hidden'));
+            document.getElementById(idVista).classList.remove('hidden');
+        }
+        function abrirModalClase() {
+            document.getElementById('modalCrearClase').classList.remove('hidden');
+        }
+        function cerrarModalClase() {
+            document.getElementById('modalCrearClase').classList.add('hidden');
+            document.getElementById('formCrearClase').reset(); 
+            document.getElementById('claseMinAlumnos').classList.add('hidden'); 
+        }
+        function toggleMinAlumnos() {
+            const checkbox = document.getElementById('checkMinAlumnos');
+            const inputNum = document.getElementById('claseMinAlumnos');
+            if (checkbox.checked) {
+                inputNum.classList.remove('hidden');
+                inputNum.required = true; 
+            } else {
+                inputNum.classList.add('hidden');
+                inputNum.required = false;
+                inputNum.value = ''; 
+            }
+        }
+    </script>
+</body>
+</html>
